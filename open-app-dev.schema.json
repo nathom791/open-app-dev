@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/open-app-dev@latest/open-app-dev.schema.json",
+  "title": "open-app-dev config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "preset": {
+      "enum": ["openai", "anthropic", "mixed", "local"]
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orchestrator": { "$ref": "#/$defs/agent" },
+        "planner": { "$ref": "#/$defs/agent" },
+        "explorer": { "$ref": "#/$defs/agent" },
+        "researcher": { "$ref": "#/$defs/agent" },
+        "architect": { "$ref": "#/$defs/agent" },
+        "implementer": { "$ref": "#/$defs/agent" },
+        "reviewer": { "$ref": "#/$defs/agent" },
+        "tester": { "$ref": "#/$defs/agent" }
+      }
+    },
+    "projectProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["testFramework", "developmentStyle", "browserAutomation"],
+      "properties": {
+        "testFramework": { "enum": ["auto", "playwright", "webdriverio"] },
+        "developmentStyle": { "enum": ["none", "tdd", "bdd", "spec-driven"] },
+        "browserAutomation": { "enum": ["disabled", "opencode-browser"] }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parallelAgents",
+        "maxParallelAgents",
+        "requirePlanApproval",
+        "requireReview",
+        "requireVerification",
+        "allowParallelImplementation",
+        "allowParallelTesting",
+        "maxParallelTesters"
+      ],
+      "properties": {
+        "parallelAgents": { "type": "boolean" },
+        "maxParallelAgents": { "type": "integer", "minimum": 1 },
+        "requirePlanApproval": { "type": "boolean" },
+        "requireReview": { "type": "boolean" },
+        "requireVerification": { "type": "boolean" },
+        "allowParallelImplementation": { "type": "boolean" },
+        "allowParallelTesting": { "type": "boolean" },
+        "maxParallelTesters": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "maxHandoffs", "persistToDisk"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "maxHandoffs": { "type": "integer", "minimum": 1 },
+        "persistToDisk": { "type": "boolean" }
+      }
+    },
+    "lsp": {
+      "oneOf": [
+        { "const": false },
+        {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/lspServer" },
+          "propertyNames": { "minLength": 1 }
+        }
+      ]
+    },
+    "experimental": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowUnsafeAgentPermissions": { "type": "boolean" }
+      }
+    }
+  },
+  "required": [],
+  "$defs": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "variant": { "enum": ["low", "medium", "high"] },
+        "enabled": { "type": "boolean" },
+        "readOnly": { "type": "boolean" }
+      }
+    },
+    "lspServer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "extensions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "initialization": {
+          "type": "object"
+        },
+        "disabled": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "required": ["disabled"],
+          "properties": { "disabled": { "const": true } },
+          "maxProperties": 1
+        },
+        { "required": ["command"] }
+      ]
+    }
+  }
+}
